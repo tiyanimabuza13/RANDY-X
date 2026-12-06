@@ -24,7 +24,9 @@ app.secret_key = _secret_key
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Strict",
-    SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "true").lower() in {"1", "true", "yes"},
+    # Local HTTP development needs a non-secure cookie. Set COOKIE_SECURE=true
+    # when serving the app over HTTPS.
+    SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "false").lower() in {"1", "true", "yes"},
     PERMANENT_SESSION_LIFETIME=timedelta(days=int(os.getenv("SESSION_DAYS", "14"))),
     MAX_CONTENT_LENGTH=64 * 1024,
 )
@@ -36,7 +38,7 @@ MODEL_TIMEOUT_MS = int(os.getenv("MODEL_TIMEOUT_MS", "30000"))
 MAX_HISTORY_MESSAGES = max(2, int(os.getenv("MAX_HISTORY_MESSAGES", "40")))
 MAX_MESSAGE_LENGTH = int(os.getenv("MAX_MESSAGE_LENGTH", "12000"))
 MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "2048"))
-ACCESS_MODE = os.getenv("ACCESS_MODE", "closed").strip().lower()
+ACCESS_MODE = os.getenv("ACCESS_MODE", "open").strip().lower()
 ALLOWED_USERS = {name.strip() for name in os.getenv("ALLOWED_USERS", "").split(",") if name.strip()}
 SYSTEM_INSTRUCTION = os.getenv(
     "AI_SYSTEM_INSTRUCTION",
